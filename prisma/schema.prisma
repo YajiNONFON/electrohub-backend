@@ -167,6 +167,9 @@ model Order {
   paymentStatus  PaymentStatus   @default(UNPAID)
   deliveryStatus DeliveryStatus?
   deliveryCity   String?
+  deliveryAddress String?
+  contactName    String?
+  contactPhone   String?
   deliveryNote   String?
   courierId      String?
   courier        Courier?        @relation(fields: [courierId], references: [id])

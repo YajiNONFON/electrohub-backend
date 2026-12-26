@@ -2,6 +2,7 @@ import { createApp } from "./app.js";
 import { env, required } from "./config/env.js";
 import { createAuthRepository } from "./domain/auth/auth.repository.js";
 import { createCatalogRepository } from "./domain/catalog/catalog.repository.js";
+import { createOrderRepository } from "./domain/orders/order.repository.js";
 import { createSupabaseVerifier } from "./domain/auth/supabase-verifier.js";
 import { createDatabase } from "./shared/database.js";
 
@@ -9,6 +10,7 @@ const db = createDatabase(required("DATABASE_URL"));
 const app = createApp({
   authRepository: createAuthRepository(db),
   catalogRepository: createCatalogRepository(db),
+  orderRepository: createOrderRepository(db),
   verifyToken: createSupabaseVerifier(required("SUPABASE_URL"), required("SUPABASE_PUBLISHABLE_KEY")),
 });
 
