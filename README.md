@@ -27,6 +27,14 @@ Supabase Auth manages passwords and sessions; send its access token as `Authoriz
 | `GET /api/v1/me/orders` | Customer |
 | `GET /api/v1/roles` | Team member with `settings` |
 
+## Catalog
+
+Public: `GET /api/v1/products` (`q`, `category`, `brand`, `minPrice`, `maxPrice`, `promo`, `inStock`, `featured`, `sort`, `page`, `limit`), `/products/:reference`, `/categories`, `/brands`.
+
+Team members with `products`: `/api/v1/admin/products` (list, create, update, archive), `/admin/categories`, `/admin/brands`.
+
+`npm run db:seed` adds fictional demo data.
+
 ## Scripts
 
 | Command | Purpose |

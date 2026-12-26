@@ -16,6 +16,15 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
     res.status(400).json({ error: { code: "VALIDATION_ERROR", message: err.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") } });
     return;
   }
+  // Prisma: unique constraint, and missing related record.
+  if (err?.code === "P2002") {
+    res.status(409).json({ error: { code: "CONFLICT", message: "This record already exists" } });
+    return;
+  }
+  if (err?.code === "P2003" || err?.code === "P2025") {
+    res.status(400).json({ error: { code: "INVALID_REFERENCE", message: "A referenced record does not exist" } });
+    return;
+  }
   const status = typeof err?.status === "number" && err.status < 500 ? err.status : 500;
   if (status === 500) console.error(err);
   res.status(status).json({
