@@ -35,6 +35,12 @@ Team members with `products`: `/api/v1/admin/products` (list, create, update, ar
 
 `npm run db:seed` adds fictional demo data.
 
+## Orders
+
+`GET /api/v1/checkout/options`, `POST /api/v1/orders` (guest or customer), `POST /me/orders/:number/cancel`. Team members with `orders`: `/api/v1/admin/orders` (list, detail, create, status, payments).
+
+Prices are computed by the server, stock is reserved atomically, and payments are recorded by the team: no payment provider is connected yet.
+
 ## Scripts
 
 | Command | Purpose |
