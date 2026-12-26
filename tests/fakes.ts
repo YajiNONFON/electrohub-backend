@@ -1,3 +1,4 @@
+import { createFakeCatalog } from "./fake-catalog.js";
 import type { AuthRepository } from "../src/domain/auth/auth.repository.js";
 import type { AuthUser, CustomerProfile, MemberProfile } from "../src/domain/auth/auth.types.js";
 
@@ -15,7 +16,7 @@ export function createFakes() {
     findMember: async (id) => members.get(id) ?? null,
     linkMember: async (email, id) => {
       if (!invitations.delete(email)) return null;
-      const member: MemberProfile = { type: "member", id: "m1", name: "Admin", email, role: "Administrator", permissions: ["settings"] };
+      const member: MemberProfile = { type: "member", id: "m1", name: "Admin", email, role: "Administrator", permissions: ["settings", "products"] };
       members.set(id, member);
       return member;
     },
@@ -29,5 +30,5 @@ export function createFakes() {
     listOrders: async (customerId) => [{ customerId }],
     listRoles: async () => [{ name: "Administrator" }],
   };
-  return { authRepository: repo, verifyToken: async (token: string) => users[token] ?? null };
+  return { catalogRepository: createFakeCatalog(), authRepository: repo, verifyToken: async (token: string) => users[token] ?? null };
 }
