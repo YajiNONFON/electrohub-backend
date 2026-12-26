@@ -1,0 +1,300 @@
+// Amounts are integers in the store currency (XOF has no decimals).
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Mode {
+  COD
+  PREPAID
+  PICKUP
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  SHIPPED
+  READY_FOR_PICKUP
+  DELIVERED
+  PICKED_UP
+  CANCELLED
+  RETURNED
+}
+
+enum PaymentStatus {
+  UNPAID
+  FEE_PAID
+  PAID
+  REFUNDED
+}
+
+enum DeliveryStatus {
+  UNASSIGNED
+  IN_TRANSIT
+  DELIVERED
+  FAILED
+}
+
+enum Source {
+  SITE
+  DASHBOARD
+}
+
+enum StockReason {
+  PURCHASE
+  SALE
+  RETURN
+  CANCELLATION
+  ADJUSTMENT
+}
+
+enum BannerSlot {
+  HERO
+  MIDDLE
+}
+
+model Category {
+  id            String        @id @default(cuid())
+  name          String        @unique
+  position      Int           @default(0)
+  subcategories Subcategory[]
+}
+
+model Subcategory {
+  id         String    @id @default(cuid())
+  name       String
+  categoryId String
+  category   Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  products   Product[]
+
+  @@unique([categoryId, name])
+}
+
+model Brand {
+  id       String    @id @default(cuid())
+  name     String    @unique
+  products Product[]
+}
+
+model Product {
+  id             String          @id @default(cuid())
+  reference      String          @unique
+  name           String
+  description    String
+  price          Int
+  promoPrice     Int?
+  stock          Int             @default(0)
+  alertThreshold Int             @default(5)
+  warranty       String          @default("")
+  color          String          @default("")
+  variantGroup   String?
+  features       Json            @default("{}")
+  images         String[]
+  active         Boolean         @default(true)
+  featured       Boolean         @default(false)
+  brandId        String
+  brand          Brand           @relation(fields: [brandId], references: [id])
+  subcategoryId  String
+  subcategory    Subcategory     @relation(fields: [subcategoryId], references: [id])
+  items          OrderItem[]
+  purchases      Purchase[]
+  movements      StockMovement[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([subcategoryId])
+  @@index([brandId])
+}
+
+model Purchase {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Int
+  transport Int      @default(0)
+  customs   Int      @default(0)
+  other     Int      @default(0)
+  date      DateTime
+
+  @@index([productId])
+}
+
+model StockMovement {
+  id        String      @id @default(cuid())
+  productId String
+  product   Product     @relation(fields: [productId], references: [id])
+  quantity  Int
+  reason    StockReason
+  note      String?
+  createdAt DateTime    @default(now())
+
+  @@index([productId])
+}
+
+model Customer {
+  id          String   @id @default(cuid())
+  authId      String?  @unique
+  name        String
+  phone       String?  @unique
+  email       String?
+  city        String?
+  address     String?
+  addresses   Json     @default("[]")
+  preferences Json     @default("{}")
+  orders      Order[]
+  createdAt   DateTime @default(now())
+}
+
+model Order {
+  id             String          @id @default(cuid())
+  number         Int             @unique @default(autoincrement())
+  customerId     String
+  customer       Customer        @relation(fields: [customerId], references: [id])
+  items          OrderItem[]
+  mode           Mode
+  paymentMethod  String
+  discount       Int             @default(0)
+  deliveryFee    Int             @default(0)
+  total          Int
+  paidAmount     Int             @default(0)
+  status         OrderStatus     @default(PENDING)
+  paymentStatus  PaymentStatus   @default(UNPAID)
+  deliveryStatus DeliveryStatus?
+  deliveryCity   String?
+  deliveryNote   String?
+  courierId      String?
+  courier        Courier?        @relation(fields: [courierId], references: [id])
+  appointment    DateTime?
+  source         Source
+  channel        String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([customerId])
+  @@index([status, createdAt])
+  @@index([courierId])
+}
+
+// Name, price and cost are copied at sale time so history never changes.
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  name      String
+  unitPrice Int
+  unitCost  Int?
+  quantity  Int
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Courier {
+  id     String  @id @default(cuid())
+  name   String
+  phone  String?
+  zone   String?
+  active Boolean @default(true)
+  orders Order[]
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  permissions String[]
+  members     Member[]
+}
+
+model Member {
+  id     String  @id @default(cuid())
+  authId String? @unique
+  name   String
+  email  String  @unique
+  roleId String
+  role   Role    @relation(fields: [roleId], references: [id])
+}
+
+// Single row: identity and pickup hours.
+model StoreSettings {
+  id             Int      @id @default(1)
+  name           String
+  email          String
+  phone          String
+  address        String
+  timezone       String   @default("Africa/Porto-Novo")
+  currency       String   @default("XOF")
+  language       String   @default("fr")
+  pickupDays     String[]
+  pickupFrom     String
+  pickupTo       String
+  pickupCapacity Int
+}
+
+model PaymentMethod {
+  id     String  @id @default(cuid())
+  name   String  @unique
+  online Boolean
+  active Boolean @default(true)
+}
+
+model SalesRule {
+  id        String   @id @default(cuid())
+  name      String
+  mode      Mode
+  payBefore Boolean
+  payAfter  Boolean
+  methodIds String[]
+  minOrder  Int      @default(0)
+  freeFrom  Int      @default(0)
+  delay     String   @default("")
+  active    Boolean  @default(true)
+}
+
+model Zone {
+  id   String @id @default(cuid())
+  name String @unique
+  fee  Int
+}
+
+model Promotion {
+  id     String   @id @default(cuid())
+  code   String   @unique
+  rate   Int
+  endsAt DateTime
+  active Boolean  @default(true)
+}
+
+model Banner {
+  id       String     @id @default(cuid())
+  slot     BannerSlot
+  image    String
+  video    String?
+  color    String
+  kicker   String
+  light    String
+  strong   String
+  text     String
+  dark     Boolean    @default(false)
+  active   Boolean    @default(true)
+  position Int        @default(0)
+}
+
+model Article {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  tag       String
+  title     String
+  intro     String
+  image     String
+  sections  Json
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

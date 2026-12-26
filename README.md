@@ -12,6 +12,10 @@ cp .env.example .env
 npm run dev        # http://localhost:4000/api/v1/health
 ```
 
+## Database
+
+Set `DATABASE_URL` and `DIRECT_URL` in `.env`, then run `npm run db:deploy`. Row Level Security is enabled on every table, so only the API can access the data.
+
 ## Scripts
 
 | Command | Purpose |
