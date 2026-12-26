@@ -1,8 +1,9 @@
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
+import { createFakes } from "./fakes.js";
 
-const app = createApp();
+const app = createApp(createFakes());
 
 describe("API", () => {
   it("reports its health", async () => {

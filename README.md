@@ -16,6 +16,17 @@ npm run dev        # http://localhost:4000/api/v1/health
 
 Set `DATABASE_URL` and `DIRECT_URL` in `.env`, then run `npm run db:deploy`. Row Level Security is enabled on every table, so only the API can access the data.
 
+## Authentication
+
+Supabase Auth manages passwords and sessions; send its access token as `Authorization: Bearer <token>`. Create the first administrator with `npm run admin:create`, then sign up with that email.
+
+| Route | Access |
+|---|---|
+| `GET /api/v1/me` | Signed in |
+| `POST /api/v1/me/customer` | Signed in, confirmed email |
+| `GET /api/v1/me/orders` | Customer |
+| `GET /api/v1/roles` | Team member with `settings` |
+
 ## Scripts
 
 | Command | Purpose |
