@@ -41,6 +41,10 @@ Team members with `products`: `/api/v1/admin/products` (list, create, update, ar
 
 Prices are computed by the server, stock is reserved atomically, and payments are recorded by the team: no payment provider is connected yet.
 
+## Purchases and margins
+
+`POST /api/v1/admin/purchases` (permission `stock`), `GET /admin/purchases` and `GET /admin/reports/margins?from=YYYY-MM-DD&to=YYYY-MM-DD[&format=csv]` (permission `reports`). Pending, cancelled and returned orders are excluded, as are delivery fees.
+
 ## Scripts
 
 | Command | Purpose |
