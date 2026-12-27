@@ -5,6 +5,7 @@ import { createCatalogRepository } from "./domain/catalog/catalog.repository.js"
 import { createOrderRepository } from "./domain/orders/order.repository.js";
 import { createReportRepository } from "./domain/reports/report.repository.js";
 import { createDeliveryRepository } from "./domain/deliveries/delivery.repository.js";
+import { createSettingsRepository } from "./domain/settings/settings.repository.js";
 import { createSupabaseVerifier } from "./domain/auth/supabase-verifier.js";
 import { createDatabase } from "./shared/database.js";
 
@@ -15,6 +16,7 @@ const app = createApp({
   orderRepository: createOrderRepository(db),
   reportRepository: createReportRepository(db),
   deliveryRepository: createDeliveryRepository(db),
+  settingsRepository: createSettingsRepository(db),
   verifyToken: createSupabaseVerifier(required("SUPABASE_URL"), required("SUPABASE_PUBLISHABLE_KEY")),
 });
 
