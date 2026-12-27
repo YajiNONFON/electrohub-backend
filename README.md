@@ -49,6 +49,12 @@ Prices are computed by the server, stock is reserved atomically, and payments ar
 
 Team members with `deliveries`: `/api/v1/admin/couriers`, `/admin/deliveries`, `/admin/pickups`, and on an order `assign`, `failure`, `retry` and `handover` (which records the collected amount and closes the order in one step).
 
+## Settings and team
+
+Permission `settings`: `/api/v1/admin/settings`, `payment-methods`, `rules`, `zones`, `team`, `roles`, `members`. Permission `promotions`: `/admin/promotions`.
+
+The last administrator cannot be removed, and nobody can grant a permission they do not hold.
+
 ## Scripts
 
 | Command | Purpose |
