@@ -16,12 +16,15 @@ import { createOrderService } from "./domain/orders/order.service.js";
 import type { ReportRepository } from "./domain/reports/report.repository.js";
 import { createReportRoutes } from "./domain/reports/report.routes.js";
 import { createReportService } from "./domain/reports/report.service.js";
+import type { DeliveryRepository } from "./domain/deliveries/delivery.repository.js";
+import { createDeliveryRoutes } from "./domain/deliveries/delivery.routes.js";
+import { createDeliveryService } from "./domain/deliveries/delivery.service.js";
 import { healthRoutes } from "./domain/health/health.routes.js";
 import { errorHandler, notFound } from "./shared/middleware/error-handler.js";
 
-export interface Dependencies { authRepository: AuthRepository; verifyToken: VerifyToken; catalogRepository: CatalogRepository; orderRepository: OrderRepository; reportRepository: ReportRepository }
+export interface Dependencies { authRepository: AuthRepository; verifyToken: VerifyToken; catalogRepository: CatalogRepository; orderRepository: OrderRepository; reportRepository: ReportRepository; deliveryRepository: DeliveryRepository }
 
-export function createApp({ authRepository, verifyToken, catalogRepository, orderRepository, reportRepository }: Dependencies) {
+export function createApp({ authRepository, verifyToken, catalogRepository, orderRepository, reportRepository, deliveryRepository }: Dependencies) {
   const app = express();
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGINS.split(",") }));
@@ -33,6 +36,7 @@ export function createApp({ authRepository, verifyToken, catalogRepository, orde
   app.use("/api/v1", createCatalogRoutes(createCatalogService(catalogRepository), [authenticate, requirePermission("products")]));
   app.use("/api/v1", createOrderRoutes(createOrderService(orderRepository), authenticate, [authenticate, requirePermission("orders")]));
   app.use("/api/v1", createReportRoutes(createReportService(reportRepository), [authenticate, requirePermission("reports")], [authenticate, requirePermission("stock")]));
+  app.use("/api/v1", createDeliveryRoutes(createDeliveryService(deliveryRepository), [authenticate, requirePermission("deliveries")]));
   app.use(notFound);
   app.use(errorHandler);
   return app;

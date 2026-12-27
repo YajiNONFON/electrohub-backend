@@ -70,7 +70,7 @@ export function createOrderRepository(db: PrismaClient): OrderRepository {
     transition: (order, to, restock) =>
       db.$transaction(async (tx) => {
         // Guarding on the previous status prevents a double restock.
-        const { count } = await tx.order.updateMany({ where: { number: order.number, status: order.status }, data: { status: to } });
+        const { count } = await tx.order.updateMany({ where: { number: order.number, status: order.status }, data: { status: to, ...(to === "SHIPPED" && { deliveryStatus: "IN_TRANSIT" }), ...(to === "DELIVERED" && { deliveryStatus: "DELIVERED" }) } });
         if (!count) throw conflict();
         if (restock) {
           for (const item of order.items) {

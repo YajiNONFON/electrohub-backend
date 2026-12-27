@@ -1,3 +1,4 @@
+import { createFakeDeliveries } from "./fake-deliveries.js";
 import { createFakeReports } from "./fake-reports.js";
 import { createFakeOrders } from "./fake-orders.js";
 import { createFakeCatalog } from "./fake-catalog.js";
@@ -18,7 +19,7 @@ export function createFakes() {
     findMember: async (id) => members.get(id) ?? null,
     linkMember: async (email, id) => {
       if (!invitations.delete(email)) return null;
-      const member: MemberProfile = { type: "member", id: "m1", name: "Admin", email, role: "Administrator", permissions: ["settings", "products", "orders", "reports", "stock"] };
+      const member: MemberProfile = { type: "member", id: "m1", name: "Admin", email, role: "Administrator", permissions: ["settings", "products", "orders", "reports", "stock", "deliveries"] };
       members.set(id, member);
       return member;
     },
@@ -32,5 +33,5 @@ export function createFakes() {
     listOrders: async (customerId) => [{ customerId }],
     listRoles: async () => [{ name: "Administrator" }],
   };
-  return { reportRepository: createFakeReports(), orderRepository: createFakeOrders(), catalogRepository: createFakeCatalog(), authRepository: repo, verifyToken: async (token: string) => users[token] ?? null };
+  return { deliveryRepository: createFakeDeliveries(), reportRepository: createFakeReports(), orderRepository: createFakeOrders(), catalogRepository: createFakeCatalog(), authRepository: repo, verifyToken: async (token: string) => users[token] ?? null };
 }
