@@ -45,6 +45,10 @@ Prices are computed by the server, stock is reserved atomically, and payments ar
 
 `POST /api/v1/admin/purchases` (permission `stock`), `GET /admin/purchases` and `GET /admin/reports/margins?from=YYYY-MM-DD&to=YYYY-MM-DD[&format=csv]` (permission `reports`). Pending, cancelled and returned orders are excluded, as are delivery fees.
 
+## Deliveries
+
+Team members with `deliveries`: `/api/v1/admin/couriers`, `/admin/deliveries`, `/admin/pickups`, and on an order `assign`, `failure`, `retry` and `handover` (which records the collected amount and closes the order in one step).
+
 ## Scripts
 
 | Command | Purpose |
