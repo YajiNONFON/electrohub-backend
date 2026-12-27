@@ -13,12 +13,15 @@ import { createCatalogService } from "./domain/catalog/catalog.service.js";
 import type { OrderRepository } from "./domain/orders/order.repository.js";
 import { createOrderRoutes } from "./domain/orders/order.routes.js";
 import { createOrderService } from "./domain/orders/order.service.js";
+import type { ReportRepository } from "./domain/reports/report.repository.js";
+import { createReportRoutes } from "./domain/reports/report.routes.js";
+import { createReportService } from "./domain/reports/report.service.js";
 import { healthRoutes } from "./domain/health/health.routes.js";
 import { errorHandler, notFound } from "./shared/middleware/error-handler.js";
 
-export interface Dependencies { authRepository: AuthRepository; verifyToken: VerifyToken; catalogRepository: CatalogRepository; orderRepository: OrderRepository }
+export interface Dependencies { authRepository: AuthRepository; verifyToken: VerifyToken; catalogRepository: CatalogRepository; orderRepository: OrderRepository; reportRepository: ReportRepository }
 
-export function createApp({ authRepository, verifyToken, catalogRepository, orderRepository }: Dependencies) {
+export function createApp({ authRepository, verifyToken, catalogRepository, orderRepository, reportRepository }: Dependencies) {
   const app = express();
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGINS.split(",") }));
@@ -29,6 +32,7 @@ export function createApp({ authRepository, verifyToken, catalogRepository, orde
   app.use("/api/v1", createAuthRoutes(verifyToken, authService));
   app.use("/api/v1", createCatalogRoutes(createCatalogService(catalogRepository), [authenticate, requirePermission("products")]));
   app.use("/api/v1", createOrderRoutes(createOrderService(orderRepository), authenticate, [authenticate, requirePermission("orders")]));
+  app.use("/api/v1", createReportRoutes(createReportService(reportRepository), [authenticate, requirePermission("reports")], [authenticate, requirePermission("stock")]));
   app.use(notFound);
   app.use(errorHandler);
   return app;
