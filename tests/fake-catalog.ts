@@ -26,5 +26,7 @@ export function createFakeCatalog(): CatalogRepository {
     createCategory: async (name) => ({ id: "c2", name }),
     createSubcategory: async (categoryId, name) => ({ id: "s2", categoryId, name }),
     createBrand: async (name) => ({ id: "b2", name }),
+    rename: async (_kind, id, name) => ({ id, name }),
+    remove: async (_kind, id) => { if (id === "used") throw Object.assign(new Error("fk"), { code: "P2003" }); },
   };
 }

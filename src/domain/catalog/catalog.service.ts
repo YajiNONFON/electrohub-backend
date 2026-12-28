@@ -1,5 +1,5 @@
 import { AppError } from "../../shared/errors.js";
-import type { CatalogRepository } from "./catalog.repository.js";
+import type { CatalogKind, CatalogRepository } from "./catalog.repository.js";
 import { createProduct, listQuery, nameBody, updateProduct, type ProductRecord } from "./catalog.types.js";
 
 /** Buyers never see stock quantities or internal thresholds. */
@@ -50,6 +50,16 @@ export function createCatalogService(repo: CatalogRepository) {
     createCategory: (input: unknown) => repo.createCategory(nameBody.parse(input).name),
     createSubcategory: (categoryId: string, input: unknown) => repo.createSubcategory(categoryId, nameBody.parse(input).name),
     createBrand: (input: unknown) => repo.createBrand(nameBody.parse(input).name),
+    rename: (kind: CatalogKind, id: string, input: unknown) => repo.rename(kind, id, nameBody.parse(input).name),
+    async remove(kind: CatalogKind, id: string) {
+      try {
+        await repo.remove(kind, id);
+      } catch (error) {
+        // The database refuses to delete anything still used by a product.
+        if ((error as { code?: string }).code === "P2003") throw new AppError(409, "IN_USE", "Products still use this entry");
+        throw error;
+      }
+    },
   };
 }
 export type CatalogService = ReturnType<typeof createCatalogService>;

@@ -59,6 +59,10 @@ The last administrator cannot be removed, and nobody can grant a permission they
 
 Public: `GET /api/v1/content`, `/articles/:slug`. Permission `promotions`: `/admin/banners`, `/admin/articles`. Permission `products`: `POST /admin/uploads` (JPEG, PNG or WebP, 3 MB), stored in Cloudinary (set the three `CLOUDINARY_*` variables).
 
+## Customers, stock and overview
+
+`/api/v1/admin/customers` (permission `customers`), `/admin/stock/adjustments|movements|alerts` (`stock`), `/admin/dashboard/overview?year=` (`reports`). Categories, subcategories and brands can be renamed or deleted when unused.
+
 ## Scripts
 
 | Command | Purpose |
