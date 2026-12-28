@@ -1,3 +1,4 @@
+import { createFakeContent } from "./fake-content.js";
 import { createFakeSettings } from "./fake-settings.js";
 import { createFakeDeliveries } from "./fake-deliveries.js";
 import { createFakeReports } from "./fake-reports.js";
@@ -34,5 +35,5 @@ export function createFakes() {
     listOrders: async (customerId) => [{ customerId }],
     listRoles: async () => [{ name: "Administrator" }],
   };
-  return { settingsRepository: createFakeSettings(), deliveryRepository: createFakeDeliveries(), reportRepository: createFakeReports(), orderRepository: createFakeOrders(), catalogRepository: createFakeCatalog(), authRepository: repo, verifyToken: async (token: string) => users[token] ?? null };
+  return { contentRepository: createFakeContent(), upload: async () => "https://cdn.example.test/image.png", settingsRepository: createFakeSettings(), deliveryRepository: createFakeDeliveries(), reportRepository: createFakeReports(), orderRepository: createFakeOrders(), catalogRepository: createFakeCatalog(), authRepository: repo, verifyToken: async (token: string) => users[token] ?? null };
 }
