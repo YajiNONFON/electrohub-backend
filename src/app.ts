@@ -22,12 +22,16 @@ import { createDeliveryService } from "./domain/deliveries/delivery.service.js";
 import type { SettingsRepository } from "./domain/settings/settings.repository.js";
 import { createSettingsRoutes } from "./domain/settings/settings.routes.js";
 import { createSettingsService } from "./domain/settings/settings.service.js";
+import type { ContentRepository } from "./domain/content/content.repository.js";
+import { createContentRoutes } from "./domain/content/content.routes.js";
+import { createContentService } from "./domain/content/content.service.js";
+import type { Upload } from "./domain/content/storage.js";
 import { healthRoutes } from "./domain/health/health.routes.js";
 import { errorHandler, notFound } from "./shared/middleware/error-handler.js";
 
-export interface Dependencies { authRepository: AuthRepository; verifyToken: VerifyToken; catalogRepository: CatalogRepository; orderRepository: OrderRepository; reportRepository: ReportRepository; deliveryRepository: DeliveryRepository; settingsRepository: SettingsRepository }
+export interface Dependencies { authRepository: AuthRepository; verifyToken: VerifyToken; catalogRepository: CatalogRepository; orderRepository: OrderRepository; reportRepository: ReportRepository; deliveryRepository: DeliveryRepository; settingsRepository: SettingsRepository; contentRepository: ContentRepository; upload: Upload }
 
-export function createApp({ authRepository, verifyToken, catalogRepository, orderRepository, reportRepository, deliveryRepository, settingsRepository }: Dependencies) {
+export function createApp({ authRepository, verifyToken, catalogRepository, orderRepository, reportRepository, deliveryRepository, settingsRepository, contentRepository, upload }: Dependencies) {
   const app = express();
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGINS.split(",") }));
@@ -41,6 +45,7 @@ export function createApp({ authRepository, verifyToken, catalogRepository, orde
   app.use("/api/v1", createReportRoutes(createReportService(reportRepository), [authenticate, requirePermission("reports")], [authenticate, requirePermission("stock")]));
   app.use("/api/v1", createDeliveryRoutes(createDeliveryService(deliveryRepository), [authenticate, requirePermission("deliveries")]));
   app.use("/api/v1", createSettingsRoutes(createSettingsService(settingsRepository), [authenticate, requirePermission("settings")], [authenticate, requirePermission("promotions")]));
+  app.use("/api/v1", createContentRoutes(createContentService(contentRepository, upload), [authenticate, requirePermission("promotions")], [authenticate, requirePermission("products")]));
   app.use(notFound);
   app.use(errorHandler);
   return app;

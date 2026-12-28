@@ -6,6 +6,8 @@ import { createOrderRepository } from "./domain/orders/order.repository.js";
 import { createReportRepository } from "./domain/reports/report.repository.js";
 import { createDeliveryRepository } from "./domain/deliveries/delivery.repository.js";
 import { createSettingsRepository } from "./domain/settings/settings.repository.js";
+import { createContentRepository } from "./domain/content/content.repository.js";
+import { createCloudinaryUpload } from "./domain/content/storage.js";
 import { createSupabaseVerifier } from "./domain/auth/supabase-verifier.js";
 import { createDatabase } from "./shared/database.js";
 
@@ -17,6 +19,8 @@ const app = createApp({
   reportRepository: createReportRepository(db),
   deliveryRepository: createDeliveryRepository(db),
   settingsRepository: createSettingsRepository(db),
+  contentRepository: createContentRepository(db),
+  upload: createCloudinaryUpload({ cloudName: env.CLOUDINARY_CLOUD_NAME, apiKey: env.CLOUDINARY_API_KEY, apiSecret: env.CLOUDINARY_API_SECRET }),
   verifyToken: createSupabaseVerifier(required("SUPABASE_URL"), required("SUPABASE_PUBLISHABLE_KEY")),
 });
 
