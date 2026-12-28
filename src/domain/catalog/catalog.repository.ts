@@ -11,7 +11,10 @@ export interface CatalogRepository {
   createCategory(name: string): Promise<unknown>;
   createSubcategory(categoryId: string, name: string): Promise<unknown>;
   createBrand(name: string): Promise<unknown>;
+  rename(kind: CatalogKind, id: string, name: string): Promise<unknown>;
+  remove(kind: CatalogKind, id: string): Promise<void>;
 }
+export type CatalogKind = "category" | "subcategory" | "brand";
 
 const include = { brand: true, subcategory: { include: { category: true } } } satisfies Prisma.ProductInclude;
 
@@ -59,5 +62,15 @@ export function createCatalogRepository(db: PrismaClient): CatalogRepository {
     createCategory: (name) => db.category.create({ data: { name } }),
     createSubcategory: (categoryId, name) => db.subcategory.create({ data: { categoryId, name } }),
     createBrand: (name) => db.brand.create({ data: { name } }),
+    rename(kind, id, name) {
+      const args = { where: { id }, data: { name } };
+      return kind === "category" ? db.category.update(args) : kind === "subcategory" ? db.subcategory.update(args) : db.brand.update(args);
+    },
+    async remove(kind, id) {
+      const args = { where: { id } };
+      if (kind === "category") await db.category.delete(args);
+      else if (kind === "subcategory") await db.subcategory.delete(args);
+      else await db.brand.delete(args);
+    },
   };
 }

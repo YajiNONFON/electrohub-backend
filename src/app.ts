@@ -26,12 +26,15 @@ import type { ContentRepository } from "./domain/content/content.repository.js";
 import { createContentRoutes } from "./domain/content/content.routes.js";
 import { createContentService } from "./domain/content/content.service.js";
 import type { Upload } from "./domain/content/storage.js";
+import { createCustomerRoutes, type CustomerRepository } from "./domain/customers/customer.js";
+import { createOverviewRoutes, type OverviewRepository } from "./domain/dashboard/overview.js";
+import { createStockRoutes, type StockRepository } from "./domain/stock/stock.js";
 import { healthRoutes } from "./domain/health/health.routes.js";
 import { errorHandler, notFound } from "./shared/middleware/error-handler.js";
 
-export interface Dependencies { authRepository: AuthRepository; verifyToken: VerifyToken; catalogRepository: CatalogRepository; orderRepository: OrderRepository; reportRepository: ReportRepository; deliveryRepository: DeliveryRepository; settingsRepository: SettingsRepository; contentRepository: ContentRepository; upload: Upload }
+export interface Dependencies { authRepository: AuthRepository; verifyToken: VerifyToken; catalogRepository: CatalogRepository; orderRepository: OrderRepository; reportRepository: ReportRepository; deliveryRepository: DeliveryRepository; settingsRepository: SettingsRepository; contentRepository: ContentRepository; upload: Upload; customerRepository: CustomerRepository; stockRepository: StockRepository; overviewRepository: OverviewRepository }
 
-export function createApp({ authRepository, verifyToken, catalogRepository, orderRepository, reportRepository, deliveryRepository, settingsRepository, contentRepository, upload }: Dependencies) {
+export function createApp({ authRepository, verifyToken, catalogRepository, orderRepository, reportRepository, deliveryRepository, settingsRepository, contentRepository, upload, customerRepository, stockRepository, overviewRepository }: Dependencies) {
   const app = express();
   app.use(helmet());
   app.use(cors({ origin: env.CORS_ORIGINS.split(",") }));
@@ -46,6 +49,9 @@ export function createApp({ authRepository, verifyToken, catalogRepository, orde
   app.use("/api/v1", createDeliveryRoutes(createDeliveryService(deliveryRepository), [authenticate, requirePermission("deliveries")]));
   app.use("/api/v1", createSettingsRoutes(createSettingsService(settingsRepository), [authenticate, requirePermission("settings")], [authenticate, requirePermission("promotions")]));
   app.use("/api/v1", createContentRoutes(createContentService(contentRepository, upload), [authenticate, requirePermission("promotions")], [authenticate, requirePermission("products")]));
+  app.use("/api/v1", createCustomerRoutes(customerRepository, [authenticate, requirePermission("customers")]));
+  app.use("/api/v1", createStockRoutes(stockRepository, [authenticate, requirePermission("stock")]));
+  app.use("/api/v1", createOverviewRoutes(overviewRepository, [authenticate, requirePermission("reports")]));
   app.use(notFound);
   app.use(errorHandler);
   return app;
